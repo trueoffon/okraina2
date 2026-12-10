@@ -1,24 +1,29 @@
-name: Build okraina v7.0 VST3
+name: Build VST3
 
 on:
   push:
     branches: [ main, master ]
+  pull_request:
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Configure CMake
         run: cmake -B build -G "Visual Studio 17 2022" -A x64
 
       - name: Build VST3
-        run: cmake --build build --config Release --target OkrainaHaasV7_VST3
+        run: cmake --build build --config Release
 
       - name: Upload VST3 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: okraina-v7-VST3
-          path: build/OkrainaHaasV7_artefacts/Release/VST3/okraina.vst3
+          name: VST3-Plugin
+          path: build/**/*_artefacts/Release/VST3/*.vst3
