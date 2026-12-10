@@ -5,8 +5,16 @@ project(OkrainaHaasV7 VERSION 1.0.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Подключаем JUCE (поправь путь, если папка с JUCE называется иначе)
-add_subdirectory(JUCE)
+include(FetchContent)
+
+# Если папка JUCE всё же есть под другим именем, можно заменить FetchContent на add_subdirectory(<имя_папки>)
+FetchContent_Declare(
+    JUCE
+    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_TAG 8.0.4
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(OkrainaHaasV7
     COMPANY_NAME "Okraina"
@@ -22,10 +30,8 @@ juce_add_plugin(OkrainaHaasV7
     PRODUCT_NAME "OkrainaHaasV7"
 )
 
-# Генерирует JuceHeader.h — убирает ошибку C1083
 juce_generate_juce_header(OkrainaHaasV7)
 
-# Исходники плагина (убери или добавь файлы, если у тебя есть другие .cpp/.h)
 target_sources(OkrainaHaasV7
     PRIVATE
         PluginProcessor.cpp
@@ -34,8 +40,6 @@ target_sources(OkrainaHaasV7
         PluginEditor.h
 )
 
-# Ассеты (если в проекте есть папка с картинками/шрифтами для BinaryData)
-# Если ассетов нет — закомментируй блок juce_add_binary_data и убери PluginAssets из target_link_libraries
 file(GLOB_RECURSE ASSET_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Assets/*")
 if(ASSET_FILES)
     juce_add_binary_data(PluginAssets SOURCES ${ASSET_FILES})
