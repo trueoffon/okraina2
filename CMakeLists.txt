@@ -7,7 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(FetchContent)
 
-# Если папка JUCE всё же есть под другим именем, можно заменить FetchContent на add_subdirectory(<имя_папки>)
 FetchContent_Declare(
     JUCE
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
@@ -40,10 +39,17 @@ target_sources(OkrainaHaasV7
         PluginEditor.h
 )
 
-file(GLOB_RECURSE ASSET_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Assets/*")
-if(ASSET_FILES)
-    juce_add_binary_data(PluginAssets SOURCES ${ASSET_FILES})
-endif()
+set(BINARY_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/bg.png")
+file(GLOB EXTRA_ASSETS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.jpg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.ttf"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.otf"
+)
+list(APPEND BINARY_ASSETS ${EXTRA_ASSETS})
+list(REMOVE_DUPLICATES BINARY_ASSETS)
+
+juce_add_binary_data(PluginAssets SOURCES ${BINARY_ASSETS})
 
 target_compile_definitions(OkrainaHaasV7
     PUBLIC
@@ -54,7 +60,7 @@ target_compile_definitions(OkrainaHaasV7
 
 target_link_libraries(OkrainaHaasV7
     PRIVATE
-        $<$<BOOL:${ASSET_FILES}>:PluginAssets>
+        PluginAssets
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
